@@ -62,6 +62,8 @@ class Derived:
     advice_detail: str = ""
     advice_tone: str = "normal"
     stale: frozenset[str] = frozenset()
+    position: tuple[float, float] | None = None
+    track: tuple[tuple[float, float], ...] = ()
 
 
 Series = deque[tuple[float, float]]
@@ -74,6 +76,18 @@ class History:
         self._series: dict[str, Series] = {
             name: deque(maxlen=maxlen) for name in ("twd", "tws", "bsp")
         }
+        self._pos: deque[tuple[float, float, float]] = deque(maxlen=7200)
+        self._pos_at = -1.0e9
+
+    def add_position(self, now: float, lat: float, lon: float) -> None:
+        """One position per second at most, so a track stays light however fast frames run."""
+        if now - self._pos_at < 1.0:
+            return
+        self._pos_at = now
+        self._pos.append((now, lat, lon))
+
+    def track(self) -> tuple[tuple[float, float], ...]:
+        return tuple((lat, lon) for _, lat, lon in self._pos)
 
     def add(self, now: float, twd: float | None, tws: float | None, bsp: float | None) -> None:
         for name, value in (("twd", twd), ("tws", tws), ("bsp", bsp)):
@@ -290,6 +304,12 @@ class Deriver:
             )
 
         self.history.add(now, twd, tws, bsp)
+        lat = state.position.get("lat")
+        lon = state.position.get("lon")
+        position: tuple[float, float] | None = None
+        if lat is not None and lon is not None:
+            position = (float(lat), float(lon))
+            self.history.add_position(now, position[0], position[1])
         stale = set()
         if heading_stale and heading is not None:
             stale.add("heading")
@@ -329,4 +349,6 @@ class Deriver:
             advice_detail=self._advice[1],
             advice_tone=self._advice[2],
             stale=frozenset(stale),
+            position=position,
+            track=self.history.track(),
         )

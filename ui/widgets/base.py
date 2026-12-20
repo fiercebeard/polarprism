@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any
 
@@ -10,6 +11,8 @@ from kivy.uix.widget import Widget
 
 from ui.theme import THEME
 from ui.tokens import MOTION
+
+_logger = logging.getLogger("polarprism")
 
 
 def approach(current: float, target: float, dt: float, tau: float, wrap: bool = False) -> float:
@@ -107,8 +110,12 @@ class Painted(Widget):
             return
         self._drawn = key
         self.canvas.clear()
-        with self.canvas:
-            self.draw()
+        try:
+            with self.canvas:
+                self.draw()
+        except Exception:
+            _logger.exception("%s could not draw itself", type(self).__name__)
+            self.canvas.clear()
 
     def draw(self) -> None:
         raise NotImplementedError

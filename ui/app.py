@@ -16,6 +16,7 @@ from kivy.core.window import Keyboard, Window
 from kivy.graphics import Callback
 
 from signalk.derived import MAX_DAMPING_LEVEL, Deriver
+from ui.pages.chart_page import ChartPage
 from ui.pages.sail import SailPage
 from ui.shell import PlaceholderPage, Shell
 from ui.theme import PALETTE_ORDER, PALETTES, THEME
@@ -49,6 +50,7 @@ class PolarPrismApp(App):
     def build(self) -> Shell:
         pages = {key: PlaceholderPage(TITLES[key]) for key in PAGES}
         pages["sail"] = SailPage()
+        pages["chart"] = ChartPage(self.state, self.config_obj)
         self.shell = Shell(pages, PAGES)
         self.shell.on_select = self.select
         self.shell.status.on_palette = self.cycle_palette

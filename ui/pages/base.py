@@ -24,6 +24,10 @@ class Page(Widget):
 
     def _do_relayout(self, *_args: Any) -> None:
         self.relayout()
+        for child in self.walk():
+            invalidate = getattr(child, "invalidate", None)
+            if callable(invalidate):
+                invalidate()
 
     def relayout(self) -> None:
         raise NotImplementedError

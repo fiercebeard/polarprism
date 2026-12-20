@@ -145,6 +145,11 @@ def get_tile(layer: str, z: int, tx: int, ty: int) -> pygame.Surface | None:
     return None
 
 
+def tile_path(layer: str, z: int, tx: int, ty: int) -> str:
+    """Where a tile is cached on disk, whether or not it has been fetched yet."""
+    return _tile_path(layer, z, tx, ty)
+
+
 def queue_tile_fetch(layer: str, z: int, tx: int, ty: int) -> None:
     if not tile_online or not tile_urls.get(layer):
         return

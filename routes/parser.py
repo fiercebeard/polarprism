@@ -125,9 +125,11 @@ def load_gpx(filepath: str) -> Route | None:
     ns_tag = root.tag.split("}")[0].strip("{") if "}" in root.tag else ""
     ns_prefix = f"{{{ns_tag}}}" if ns_tag else ""
 
-    rte = root.find(f"{ns_prefix}route")
-    if rte is None:
-        rte = root.find("gpx:route", GPX_NS)
+    rte = None
+    for tag in (f"{ns_prefix}rte", f"{ns_prefix}route", "rte", "route"):
+        rte = root.find(tag)
+        if rte is not None:
+            break
     if rte is None:
         return None
 
