@@ -7,7 +7,7 @@ from typing import Any
 from ui.format import num, percent, wind_angle
 from ui.pages.base import Page, SailData
 from ui.widgets.backdrop import Backdrop
-from ui.widgets.controls import AdviceStrip
+from ui.widgets.controls import AdviceStrip, Segmented
 from ui.widgets.dial import Dial
 from ui.widgets.tile import DataTile
 
@@ -20,6 +20,11 @@ class SailPage(Page):
         self.backdrop = Backdrop()
         self.dial = Dial()
         self.strip = AdviceStrip()
+        self.clutter = Segmented(
+            options=("Steer", "Tactical", "All"),
+            index=self.dial.clutter - 1,
+            on_change=self._set_clutter,
+        )
         self.tiles: dict[str, DataTile] = {key: DataTile() for key in ("bsp", "twa", "tws", "vmg")}
         for key, (label, unit) in {
             "bsp": ("Boat speed", "kts"),
@@ -29,8 +34,12 @@ class SailPage(Page):
         }.items():
             self.tiles[key].label = label
             self.tiles[key].unit = unit
-        for child in (self.backdrop, self.dial, self.strip, *self.tiles.values()):
+        for child in (self.backdrop, self.dial, self.strip, self.clutter, *self.tiles.values()):
             self.add_widget(child)
+
+    def _set_clutter(self, index: int) -> None:
+        self.dial.clutter = index + 1
+        self.dial.invalidate()
 
     def relayout(self) -> None:
         w, h = self.width, self.height
@@ -40,8 +49,11 @@ class SailPage(Page):
         self.backdrop.pos = (0.0, 0.0)
         self.backdrop.size = (w, h)
         strip_h = min(h * 0.15, max(self.scale.target, h * 0.10))
+        seg_w = min(w * 0.30, self.scale.target * 4.2)
+        self.clutter.pos = (w - gap - seg_w, gap)
+        self.clutter.size = (seg_w, strip_h)
         self.strip.pos = (gap, gap)
-        self.strip.size = (w - 2 * gap, strip_h)
+        self.strip.size = (w - seg_w - 3 * gap, strip_h)
         body_y = gap + strip_h + gap
         body_h = h - body_y - gap
         left_w = w * 0.215
