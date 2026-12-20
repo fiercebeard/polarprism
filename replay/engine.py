@@ -3,12 +3,24 @@ from __future__ import annotations
 import json
 import math
 import os
+import time
 from datetime import datetime, timezone
 from typing import Any, ClassVar
 
 UTC = timezone.utc
 
 _KTS_TO_MS = 1.0 / 1.94384
+
+_ENTRY_SIGNALS: ClassVar[tuple[tuple[str, str], ...]] = (
+    ("headingTrue", "headingTrue"),
+    ("cogTrue", "cogTrue"),
+    ("sog", "speedOverGround"),
+    ("stw", "speedThroughWater"),
+    ("awa", "windAngleApparent"),
+    ("twa", "windAngleTrue"),
+    ("aws", "windSpeedApparent"),
+    ("tws", "windSpeedTrue"),
+)
 
 
 def _parse_ts_to_float(ts_str: str) -> float:
@@ -267,6 +279,14 @@ class ReplaySession:
         wall = _wall_from_ts(ts_str)
         state.nmea_log.append(f"replay {wall}")
         state.connected = True
+
+        # Every value this entry carries is fresh now, so stale handling can
+        # tell replayed data apart from a feed that has stopped.
+        now = time.time()
+        for entry_key, signal in _ENTRY_SIGNALS:
+            if entry.get(entry_key) is not None:
+                state.sources[signal] = "replay"
+                state.last_update[signal] = now
 
         # Feed low-pass filters for COG/SOG so pages see filtered values
         # during replay too. Replay emits at ~1 Hz (PERF_LOG_INTERVAL),

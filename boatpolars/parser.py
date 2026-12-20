@@ -360,36 +360,19 @@ def lookup_recommended_sail(
     if sailselect_data is None or not polar_twa_list:
         return None
     rows = sailselect_data["rows"]
-    n_select_rows = len(rows)
-    n_polar_twas = len(polar_twa_list)
+    if not rows:
+        return None
     twa = abs(twa_deg) % 360
 
-    twa_polar_idx = 0
-    for i, t in enumerate(polar_twa_list):
-        if t <= twa:
-            twa_polar_idx = i
-        else:
-            break
-
-    twa_select_idx = int(twa_polar_idx * n_select_rows / max(n_polar_twas, 1))
-    twa_select_idx = min(twa_select_idx, n_select_rows - 1)
-
-    _, sail_nums = rows[twa_select_idx]
+    row = min(rows, key=lambda r: abs(r[0] - twa))
+    _, sail_nums = row
     if not sail_nums:
         return None
 
-    n_select_cols = len(sail_nums)
-    polar_tws_list = []
-    if hasattr(lookup_recommended_sail, "_polar_tws"):
-        polar_tws_list = lookup_recommended_sail._polar_tws
-
+    tws_list = sailselect_data.get("tws_list") or []
     tws_col_idx = 0
-    if polar_tws_list:
-        for i, t in enumerate(polar_tws_list):
-            if t <= tws_kts:
-                tws_col_idx = i
-        tws_col_idx = int(tws_col_idx * n_select_cols / max(len(polar_tws_list), 1))
-        tws_col_idx = min(tws_col_idx, n_select_cols - 1)
+    if len(tws_list) >= len(sail_nums) and all(t > 0.0 for t in tws_list):
+        tws_col_idx = min(range(len(sail_nums)), key=lambda i: abs(tws_list[i] - tws_kts))
 
     sail_num = sail_nums[tws_col_idx]
     return saildef.get(sail_num, f"Sail {sail_num}")

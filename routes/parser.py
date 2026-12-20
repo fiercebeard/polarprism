@@ -100,14 +100,11 @@ def point_to_segment_bearing_and_distance(
             0.0,
         )
 
-    d13 = haversine_distance_m(p1_lat, p1_lon, lat, lon) / seg_dist
-    b13 = initial_bearing_rad(p1_lat, p1_lon, lat, lon)
-    theta13 = math.radians(b13)
-    theta12 = math.radians(initial_bearing_rad(p1_lat, p1_lon, p2_lat, p2_lon))
-    dxt = d13 * math.sin(theta13 - theta12)
-    along = max(
-        0.0, min(seg_dist, d13 * math.cos(theta13 - theta12) * seg_dist / max(seg_dist, 1e-9))
-    )
+    d13_m = haversine_distance_m(p1_lat, p1_lon, lat, lon)
+    theta13 = initial_bearing_rad(p1_lat, p1_lon, lat, lon)
+    theta12 = initial_bearing_rad(p1_lat, p1_lon, p2_lat, p2_lon)
+    dxt = d13_m * math.sin(theta13 - theta12)
+    along = max(0.0, min(seg_dist, d13_m * math.cos(theta13 - theta12)))
 
     proj_lat = p1_lat + (p2_lat - p1_lat) * (along / seg_dist)
     proj_lon = p1_lon + (p2_lon - p1_lon) * (along / seg_dist)
