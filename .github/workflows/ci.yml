@@ -33,7 +33,7 @@ jobs:
         run: ruff format --check .
 
       - name: Mypy
-        run: mypy boatpolars/ signalk/ routes/ chart/ config.py nav.py pages/ui.py
+        run: mypy boatpolars/ signalk/ routes/ chart/ config.py nav.py pages/ui.py ui/
 
       - name: Pytest
         env:

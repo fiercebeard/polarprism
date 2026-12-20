@@ -39,3 +39,5 @@ AGENTS.md
 qtvlm_docs/
 # Editable-install build metadata
 *.egg-info/
+
+design/out/

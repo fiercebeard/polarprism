@@ -134,7 +134,7 @@ subcommands are generic tools (no boat-specific defaults).
 ```bash
 ruff check .
 ruff format --check .
-mypy boatpolars/ signalk/ routes/ chart/ config.py
+mypy boatpolars/ signalk/ routes/ chart/ config.py nav.py pages/ui.py ui/
 pytest tests/ -v
 ```
 
