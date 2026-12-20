@@ -55,6 +55,68 @@ from theme import BG, NAV_WIDTH_RATIO, REPLAY_BAR_BG, REPLAY_COLOR, REPLAY_PROGR
 _logger = logging.getLogger("polarprism")
 
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="PolarPrism - Sailing Navigation Instrument")
+    parser.add_argument(
+        "--config", dest="config_path", default=None, help="Path to polarprism.toml"
+    )
+    parser.add_argument("--signalk-url", default=None, help="Signal K WebSocket URL")
+    parser.add_argument("--polars-dir", default=None, help="Path to polars directory")
+    parser.add_argument("--routes-dir", default=None, help="Path to routes directory")
+    parser.add_argument(
+        "--ui",
+        choices=("kivy", "pygame"),
+        default="kivy",
+        help="Which interface to open: the current one (kivy) or the old one (pygame)",
+    )
+    parser.add_argument(
+        "--replay", default=None, help="Replay a sailing log instead of a live feed"
+    )
+    parser.add_argument(
+        "--screenshots",
+        dest="screenshots",
+        default=None,
+        help="Write a PNG of every screen to this folder and exit",
+    )
+    return parser.parse_args()
+
+
+def _load_settings(args: argparse.Namespace) -> Config:
+    config = load_config(args.config_path)
+    if args.signalk_url:
+        config.signalk_url = args.signalk_url
+        config.signalk_rest_url = ws_url_to_rest_url(args.signalk_url)
+    if args.polars_dir:
+        config.polars_dir = args.polars_dir
+    if args.routes_dir:
+        config.routes_dir = args.routes_dir
+    return config
+
+
+async def _run_kivy(config: Config, args: argparse.Namespace) -> None:
+    setup_logging(error_log_dir=config.error_log_dir)
+
+    from chart.tiles import configure_tiles
+
+    configure_tiles(config.tiles_dir, config.tile_online, config.tile_base_url, config.tile_url)
+    set_log_paths(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "heading_log.jsonl"),
+        config.log_dir,
+    )
+    if config.auto_convert_raw:
+        _auto_convert_raw(config)
+
+    state = _init_state(config.polars_dir, config.measured_dir, config.routes_dir, config)
+    load_state(state, config)
+    set_asyncio_sleep(asyncio.sleep)
+    if args.replay:
+        _start_replay(state, args.replay)
+
+    from ui.app import run_app
+
+    await run_app(config, state, lambda: _spawn_tasks(state, config), shots=args.screenshots or "")
+
+
 def _set_default_polar(state: State, config: Config, theoretical_polars: list) -> None:
     """Choose the active polar: prefer config default, else first theoretical polar."""
     if config.default_polar and config.default_polar in state.polar_data:
@@ -385,24 +447,11 @@ def _render_replay_page(
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description="PolarPrism - Sailing Navigation Instrument")
-    parser.add_argument(
-        "--config", dest="config_path", default=None, help="Path to polarprism.toml"
-    )
-    parser.add_argument("--signalk-url", default=None, help="Signal K WebSocket URL")
-    parser.add_argument("--polars-dir", default=None, help="Path to polars directory")
-    parser.add_argument("--routes-dir", default=None, help="Path to routes directory")
-    args = parser.parse_args()
-
-    config = load_config(args.config_path)
-    if args.signalk_url:
-        config.signalk_url = args.signalk_url
-        config.signalk_rest_url = ws_url_to_rest_url(args.signalk_url)
-    if args.polars_dir:
-        config.polars_dir = args.polars_dir
-    if args.routes_dir:
-        config.routes_dir = args.routes_dir
-
+    args = _parse_args()
+    config = _load_settings(args)
+    if args.ui == "kivy":
+        await _run_kivy(config, args)
+        return
     setup_logging(error_log_dir=config.error_log_dir)
 
     pygame.init()

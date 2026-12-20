@@ -13,4 +13,4 @@ class Backdrop(Painted):
         if w <= 0.0 or h <= 0.0:
             return
         pal = THEME.palette
-        gradient((self.x, self.y), (w, h), pal.bg_top, pal.bg_bottom)
+        gradient((self.ax, self.ay), (w, h), pal.bg_top, pal.bg_bottom)

@@ -25,6 +25,15 @@ default_zoom = 9
 # Seconds a signal can go silent before its Diagnostics row is hidden.
 # 0 = always show (never hide stale rows). Default = 60.
 # stale_value_age_sec = 60
+# Screen colours: day, dusk, night or light (a white palette for direct sun).
+# palette = "day"
+# Text size multiplier, from 0.7 to 1.6.
+# font_scale = 1.0
+# How far shown values lag behind raw ones, 0 (none) to 9 (2.7 s). Logs keep raw values.
+# damping = 3
+# Seconds without an update before a value on screen becomes ---.
+# tile_stale_sec = 6.0
+# fullscreen = false
 
 [tile]
 # Fetch missing map tiles from the network

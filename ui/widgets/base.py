@@ -46,6 +46,11 @@ def glide(
     return changed
 
 
+def is_scroll(touch: Any) -> bool:
+    """True for the touch events a mouse wheel generates, which are never taps."""
+    return bool(getattr(touch, "is_mouse_scrolling", False))
+
+
 class Painted(Widget):
     """A widget that redraws itself only when something it shows has changed."""
 
@@ -65,10 +70,34 @@ class Painted(Widget):
         """Values that change what this widget draws."""
         return ()
 
+    def _origin(self) -> tuple[float, float]:
+        """This widget's bottom-left corner in window coordinates, by adding up its
+        parents' positions. Kivy draws in window coordinates and does not do this for us."""
+        x, y = self.x, self.y
+        parent = self.parent
+        while parent is not None and hasattr(parent, "x"):
+            x += parent.x
+            y += parent.y
+            parent = parent.parent
+        return (float(x), float(y))
+
+    @property
+    def ax(self) -> float:
+        return self._origin()[0]
+
+    @property
+    def ay(self) -> float:
+        return self._origin()[1]
+
+    @property
+    def acenter(self) -> tuple[float, float]:
+        ox, oy = self._origin()
+        return (ox + self.width / 2, oy + self.height / 2)
+
     def _redraw(self, *_args: Any) -> None:
         key = (
-            round(self.x),
-            round(self.y),
+            round(self.ax),
+            round(self.ay),
             round(self.width),
             round(self.height),
             THEME.generation,

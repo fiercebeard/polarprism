@@ -105,6 +105,11 @@ class Config:
     local_tz_offset: float = 0.0
     fps: int = DEFAULT_FPS
     stale_value_age_sec: float = DEFAULT_STALE_VALUE_AGE_SEC
+    palette: str = "day"
+    font_scale: float = 1.0
+    damping: int = 3
+    tile_stale_sec: float = 6.0
+    fullscreen: bool = False
     tile_online: bool = DEFAULT_TILE_ONLINE
     tile_base_url: str = DEFAULT_TILE_BASE_URL
     tile_url: str = DEFAULT_TILE_URL
@@ -199,6 +204,16 @@ def load_config(override_path: str | None = None) -> Config:
             cfg.fps = int(display["fps"])
         if "stale_value_age_sec" in display:
             cfg.stale_value_age_sec = float(display["stale_value_age_sec"])
+        if "palette" in display:
+            cfg.palette = str(display["palette"])
+        if "font_scale" in display:
+            cfg.font_scale = float(display["font_scale"])
+        if "damping" in display:
+            cfg.damping = int(display["damping"])
+        if "tile_stale_sec" in display:
+            cfg.tile_stale_sec = float(display["tile_stale_sec"])
+        if "fullscreen" in display:
+            cfg.fullscreen = bool(display["fullscreen"])
 
         tile = data.get("tile", {})
         if "online" in tile:
@@ -500,6 +515,11 @@ def save_config(config: Config) -> None:
     display_section = existing.setdefault("display", {})
     display_section["fps"] = config.fps
     display_section["stale_value_age_sec"] = config.stale_value_age_sec
+    display_section["palette"] = config.palette
+    display_section["font_scale"] = config.font_scale
+    display_section["damping"] = config.damping
+    display_section["tile_stale_sec"] = config.tile_stale_sec
+    display_section["fullscreen"] = config.fullscreen
 
     if not path:
         path = os.path.join(os.getcwd(), "polarprism.toml")

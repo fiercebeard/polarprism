@@ -56,7 +56,7 @@ class DataTile(Painted):
         if w < 12.0 or h < 12.0:
             return
         pal = THEME.palette
-        x, y = self.x, self.y
+        x, y = self.ax, self.ay
         panel(
             (x, y),
             (w, h),

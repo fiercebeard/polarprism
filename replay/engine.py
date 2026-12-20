@@ -11,7 +11,7 @@ UTC = timezone.utc
 
 _KTS_TO_MS = 1.0 / 1.94384
 
-_ENTRY_SIGNALS: ClassVar[tuple[tuple[str, str], ...]] = (
+_ENTRY_SIGNALS: tuple[tuple[str, str], ...] = (
     ("headingTrue", "headingTrue"),
     ("cogTrue", "cogTrue"),
     ("sog", "speedOverGround"),

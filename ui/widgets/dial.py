@@ -72,7 +72,7 @@ class Dial(Painted):
         if w < 24.0 or h < 24.0:
             return
         pal = THEME.palette
-        cx, cy = self.center_x, self.center_y
+        cx, cy = self.acenter
         size = min(w, h)
         r = size * 0.475
         lw = max(1.0, LINE * size / 300.0)

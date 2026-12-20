@@ -11,11 +11,7 @@ from ui.draw import fit_size, line, panel, text
 from ui.palette import Color
 from ui.theme import THEME
 from ui.tokens import MOTION, RADIUS
-from ui.widgets.base import Painted
-
-
-def _scroll(touch: Any) -> bool:
-    return bool(getattr(touch, "is_mouse_scrolling", False))
+from ui.widgets.base import Painted, is_scroll
 
 
 class BigButton(Painted):
@@ -64,7 +60,7 @@ class BigButton(Painted):
         if w < 8.0 or h < 8.0:
             return
         pal = THEME.palette
-        x, y = self.x, self.y
+        x, y = self.ax, self.ay
         pad = min(w, h) * 0.12
         hot = self._pressed or self._flash > 0.0
         if self.selected:
@@ -122,7 +118,7 @@ class BigButton(Painted):
     def on_touch_down(self, touch: Any) -> bool:
         if super().on_touch_down(touch):
             return True
-        if _scroll(touch) or not self.collide_point(*touch.pos):
+        if is_scroll(touch) or not self.collide_point(*touch.pos):
             return False
         touch.grab(self)
         self._pressed = True
@@ -171,7 +167,7 @@ class Segmented(Painted):
         if not self.options:
             return -1
         return max(
-            0, min(len(self.options) - 1, int((x - self.x) / (self.width / len(self.options))))
+            0, min(len(self.options) - 1, int((x - self.ax) / (self.width / len(self.options))))
         )
 
     def draw(self) -> None:
@@ -179,7 +175,7 @@ class Segmented(Painted):
             return
         pal = THEME.palette
         panel(
-            (self.x, self.y),
+            (self.ax, self.ay),
             (self.width, self.height),
             RADIUS * 0.55,
             pal.panel,
@@ -190,11 +186,11 @@ class Segmented(Painted):
         seg_w = self.width / len(self.options)
         pad = min(seg_w, self.height) * 0.12
         for i, label in enumerate(self.options):
-            sx = self.x + i * seg_w
+            sx = self.ax + i * seg_w
             on = i == self.index
             if on or i == self._pressed:
                 panel(
-                    (sx + 2.0, self.y + 2.0),
+                    (sx + 2.0, self.ay + 2.0),
                     (seg_w - 4.0, self.height - 4.0),
                     RADIUS * 0.45,
                     (pal.accent[0], pal.accent[1], pal.accent[2], 0.24 if on else 0.12),
@@ -203,12 +199,12 @@ class Segmented(Painted):
                     None,
                 )
             if i > 0:
-                line([sx, self.y + pad, sx, self.y + self.height - pad], 1.0, pal.panel_border)
+                line([sx, self.ay + pad, sx, self.ay + self.height - pad], 1.0, pal.panel_border)
             size = fit_size(label, self.height * 0.40, seg_w - 2 * pad, bold=on)
             text(
                 label,
                 sx + seg_w / 2,
-                self.y + self.height / 2,
+                self.ay + self.height / 2,
                 size,
                 pal.text if on else pal.muted,
                 bold=on,
@@ -217,7 +213,7 @@ class Segmented(Painted):
     def on_touch_down(self, touch: Any) -> bool:
         if super().on_touch_down(touch):
             return True
-        if _scroll(touch) or not self.collide_point(*touch.pos):
+        if is_scroll(touch) or not self.collide_point(*touch.pos):
             return False
         touch.grab(self)
         self._pressed = self._segment_at(touch.pos[0])
@@ -255,10 +251,12 @@ class AdviceStrip(Painted):
         pad = min(w, h) * 0.14
         tone = self.tone if self.tone in ("good", "warn", "alarm") else "good"
         accent = {"good": pal.good, "warn": pal.warn, "alarm": pal.alarm}[tone]
-        panel((self.x, self.y), (w, h), RADIUS * 0.6, pal.panel, pal.panel_border, 1.0, pal.shadow)
+        panel(
+            (self.ax, self.ay), (w, h), RADIUS * 0.6, pal.panel, pal.panel_border, 1.0, pal.shadow
+        )
         bar_h = h - 2 * pad
         panel(
-            (self.x + pad * 0.6, self.y + pad),
+            (self.ax + pad * 0.6, self.ay + pad),
             (max(3.0, h * 0.045), bar_h),
             bar_h * 0.5,
             accent,
@@ -266,13 +264,13 @@ class AdviceStrip(Painted):
             0.0,
             None,
         )
-        x = self.x + pad * 2.2
+        x = self.ax + pad * 2.2
         if self.headline:
             size = fit_size(self.headline, h * 0.46, w * 0.34, bold=True)
-            tw, _ = text(self.headline, x, self.y + h / 2, size, accent, bold=True, halign="left")
+            tw, _ = text(self.headline, x, self.ay + h / 2, size, accent, bold=True, halign="left")
             x += tw + pad * 1.2
         if self.detail:
-            avail = self.x + w - pad - x
+            avail = self.ax + w - pad - x
             if avail > h:
                 size = fit_size(self.detail, h * 0.38, avail)
-                text(self.detail, x, self.y + h / 2, size, pal.text, halign="left")
+                text(self.detail, x, self.ay + h / 2, size, pal.text, halign="left")
