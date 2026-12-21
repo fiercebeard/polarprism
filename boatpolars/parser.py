@@ -247,6 +247,17 @@ def build_sail_to_polar(
     return mapping
 
 
+def common_text_prefix(names: list[str]) -> str:
+    """The longest start that every name shares, compared as text rather than as paths."""
+    if not names:
+        return ""
+    prefix = names[0]
+    for name in names[1:]:
+        while prefix and not name.startswith(prefix):
+            prefix = prefix[:-1]
+    return prefix
+
+
 def compute_polar_display_names(
     polar_names: list[str],
     sail_to_polar: dict[str, str],
@@ -259,7 +270,7 @@ def compute_polar_display_names(
             display[pn] = polar_to_sail[pn]
             continue
         if polar_names:
-            prefix = os.path.commonprefix(polar_names)
+            prefix = common_text_prefix(polar_names)
             candidate = pn
             if prefix and prefix != pn:
                 candidate = pn[len(prefix) :]
