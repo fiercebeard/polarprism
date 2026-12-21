@@ -37,6 +37,7 @@ PATH_MAP = {
     "rateOfTurn": "navigation.rateOfTurn",
     "speedOverGround": "navigation.speedOverGround",
     "speedThroughWater": "navigation.speedThroughWater",
+    "depth": "environment.depth.belowTransducer",
     "rudderAngle": "steering.rudderAngle",
     "roll": "navigation.attitude.roll",
     "pitch": "navigation.attitude.pitch",
@@ -138,6 +139,7 @@ class State:
         self.route_eta_s: float | None = None
         # Phase 9: scratch waypoints for in-app route creation
         self.route_scratch_waypoints: list[Any] = []
+        self.mob: tuple[float, float] | None = None
 
         # Polar Builder workspace: named session groups that accumulate a
         # measured polar. `polar_builder_groups` is a list of dicts:

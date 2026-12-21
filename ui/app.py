@@ -88,6 +88,10 @@ class PolarPrismApp(App):
         self.shell.refresh(data, dt)
         status = self.shell.status
         status.link_ok = self.state.connected
+        from signalk.alarms import banner, evaluate
+
+        active = evaluate(self.state, self.config_obj)
+        status.alarm = banner(active)
         if now - self._clock_at >= 1.0:
             self._clock_at = now
             status.clock = time.strftime("%H:%M:%S")

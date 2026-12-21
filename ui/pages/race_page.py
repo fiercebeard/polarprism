@@ -103,6 +103,7 @@ class RacePage(Page):
         self.mark_a = BigButton("Mark A", on_release=self._mark_a)
         self.mark_b = BigButton("Mark B", on_release=self._mark_b)
         self.clear = BigButton("Clear line", on_release=self.clear_line)
+        self.mob_button = BigButton("MOB", on_release=self._toggle_mob)
         self.strip = AdviceStrip()
         for child in (
             self.backdrop,
@@ -112,6 +113,7 @@ class RacePage(Page):
             self.start_button,
             self.mark_a,
             self.mark_b,
+            self.mob_button,
             self.clear,
             self.strip,
         ):
@@ -140,6 +142,12 @@ class RacePage(Page):
         self._a = None
         self._b = None
 
+    def _toggle_mob(self) -> None:
+        if self._boat is not None and self.state.mob is None:
+            self.state.mob = self._boat
+        else:
+            self.state.mob = None
+
     def relayout(self) -> None:
         w, h = self.width, self.height
         if w <= 0.0 or h <= 0.0:
@@ -148,10 +156,10 @@ class RacePage(Page):
         self.backdrop.pos = (0.0, 0.0)
         self.backdrop.size = (w, h)
         seg_h = max(self.scale.target * 0.72, h * 0.09)
-        btn_w = self.scale.target * 1.9
+        btn_w = self.scale.target * 1.5
         row1_y = h - gap - seg_h
         x = gap
-        for button in (self.mark_a, self.mark_b, self.clear):
+        for button in (self.mark_a, self.mark_b, self.mob_button, self.clear):
             button.pos = (x, row1_y)
             button.size = (btn_w, seg_h)
             x += btn_w + gap
@@ -221,6 +229,16 @@ class RacePage(Page):
         parts = [f"bias {bias:.0f}\u00b0", f"favour the {fav} end"]
         if burn is not None:
             parts.append(f"burn {fmt_clock(burn)}")
+        if self.state.mob is not None and data.position is not None:
+            home = haversine_distance_m(
+                data.position[0], data.position[1], self.state.mob[0], self.state.mob[1]
+            )
+            home_brg = math.degrees(
+                initial_bearing_rad(
+                    data.position[0], data.position[1], self.state.mob[0], self.state.mob[1]
+                )
+            )
+            parts.append(f"MOB {fmt_nm(home)} nm {home_brg:03.0f}\u00b0")
         self.strip.detail = " \u00b7 ".join(parts)
         self.strip.tone = "good" if dist > 0.0 else "warn"
         for tile in self.tiles.values():

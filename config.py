@@ -109,6 +109,7 @@ class Config:
     font_scale: float = 1.0
     damping: int = 3
     tile_stale_sec: float = 6.0
+    depth_alarm_m: float = 2.0
     fullscreen: bool = False
     tile_online: bool = DEFAULT_TILE_ONLINE
     tile_base_url: str = DEFAULT_TILE_BASE_URL
@@ -214,6 +215,9 @@ def load_config(override_path: str | None = None) -> Config:
             cfg.tile_stale_sec = float(display["tile_stale_sec"])
         if "fullscreen" in display:
             cfg.fullscreen = bool(display["fullscreen"])
+        alarm = data.get("alarm", {})
+        if "depth_alarm_m" in alarm:
+            cfg.depth_alarm_m = float(alarm["depth_alarm_m"])
 
         tile = data.get("tile", {})
         if "online" in tile:
@@ -520,6 +524,7 @@ def save_config(config: Config) -> None:
     display_section["damping"] = config.damping
     display_section["tile_stale_sec"] = config.tile_stale_sec
     display_section["fullscreen"] = config.fullscreen
+    existing.setdefault("alarm", {})["depth_alarm_m"] = config.depth_alarm_m
 
     if not path:
         path = os.path.join(os.getcwd(), "polarprism.toml")

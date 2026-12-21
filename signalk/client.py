@@ -305,6 +305,9 @@ async def performance_logger(state):
             "twd": round(twd_deg, 1) if twd_deg is not None else None,
             "awa": round(awa_deg, 1) if awa_deg is not None else None,
             "aws": round(aws_kts, 1) if aws_kts is not None else None,
+            "depth": round(state.values["depth"], 2)
+            if state.values.get("depth") is not None
+            else None,
             "sailing_state": state.sailing_state,
             "active_sails": list(state.active_sails),
             "polar_name": state.polar_active,
