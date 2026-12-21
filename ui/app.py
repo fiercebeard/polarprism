@@ -17,6 +17,7 @@ from kivy.graphics import Callback
 
 from signalk.derived import MAX_DAMPING_LEVEL, Deriver
 from ui.pages.chart_page import ChartPage
+from ui.pages.race_page import RacePage
 from ui.pages.sail import SailPage
 from ui.pages.wind_page import WindPage
 from ui.shell import PlaceholderPage, Shell
@@ -53,6 +54,7 @@ class PolarPrismApp(App):
         pages["sail"] = SailPage()
         pages["chart"] = ChartPage(self.state, self.config_obj)
         pages["wind"] = WindPage()
+        pages["race"] = RacePage()
         self.shell = Shell(pages, PAGES)
         self.shell.on_select = self.select
         self.shell.status.on_palette = self.cycle_palette

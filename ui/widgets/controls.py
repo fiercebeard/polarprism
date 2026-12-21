@@ -249,8 +249,13 @@ class AdviceStrip(Painted):
             return
         pal = THEME.palette
         pad = min(w, h) * 0.14
-        tone = self.tone if self.tone in ("good", "warn", "alarm") else "good"
-        accent = {"good": pal.good, "warn": pal.warn, "alarm": pal.alarm}[tone]
+        tone = self.tone if self.tone in ("good", "warn", "alarm") else "normal"
+        accent = {
+            "good": pal.good,
+            "warn": pal.warn,
+            "alarm": pal.alarm,
+            "normal": pal.accent,
+        }[tone]
         panel(
             (self.ax, self.ay), (w, h), RADIUS * 0.6, pal.panel, pal.panel_border, 1.0, pal.shadow
         )
