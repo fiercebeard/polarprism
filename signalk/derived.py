@@ -64,6 +64,16 @@ class Derived:
     stale: frozenset[str] = frozenset()
     position: tuple[float, float] | None = None
     track: tuple[tuple[float, float], ...] = ()
+    now: float = 0.0
+    twd_series: tuple[tuple[float, float], ...] = ()
+    tws_series: tuple[tuple[float, float], ...] = ()
+    bsp_series: tuple[tuple[float, float], ...] = ()
+    sog_series: tuple[tuple[float, float], ...] = ()
+    hdg_series: tuple[tuple[float, float], ...] = ()
+    cog_series: tuple[tuple[float, float], ...] = ()
+    twa_series: tuple[tuple[float, float], ...] = ()
+    awa_series: tuple[tuple[float, float], ...] = ()
+    perf_series: tuple[tuple[float, float], ...] = ()
 
 
 Series = deque[tuple[float, float]]
@@ -78,6 +88,22 @@ class History:
         }
         self._pos: deque[tuple[float, float, float]] = deque(maxlen=7200)
         self._pos_at = -1.0e9
+        self._slow: dict[str, deque[tuple[float, float]]] = {
+            name: deque(maxlen=maxlen)
+            for name in ("twd", "tws", "bsp", "sog", "hdg", "cog", "twa", "awa", "perf")
+        }
+        self._slow_at: dict[str, float] = {name: -1.0e9 for name in self._slow}
+
+    def add_slow(self, now: float, values: dict[str, float | None]) -> None:
+        """One value per second for the slow history the wind screen plots."""
+        for name, value in values.items():
+            if value is None or now - self._slow_at[name] < 1.0:
+                continue
+            self._slow_at[name] = now
+            self._slow[name].append((now, float(value)))
+
+    def series(self, name: str) -> tuple[tuple[float, float], ...]:
+        return tuple(self._slow[name])
 
     def add_position(self, now: float, lat: float, lon: float) -> None:
         """One position per second at most, so a track stays light however fast frames run."""
@@ -304,6 +330,20 @@ class Deriver:
             )
 
         self.history.add(now, twd, tws, bsp)
+        self.history.add_slow(
+            now,
+            {
+                "twd": twd,
+                "tws": tws,
+                "bsp": bsp,
+                "sog": sog_ms * MS_TO_KNOTS if sog_ms is not None else None,
+                "hdg": heading,
+                "cog": cog,
+                "twa": twa,
+                "awa": awa,
+                "perf": perf,
+            },
+        )
         lat = state.position.get("lat")
         lon = state.position.get("lon")
         position: tuple[float, float] | None = None
@@ -351,4 +391,14 @@ class Deriver:
             stale=frozenset(stale),
             position=position,
             track=self.history.track(),
+            now=now,
+            twd_series=self.history.series("twd"),
+            tws_series=self.history.series("tws"),
+            bsp_series=self.history.series("bsp"),
+            sog_series=self.history.series("sog"),
+            hdg_series=self.history.series("hdg"),
+            cog_series=self.history.series("cog"),
+            twa_series=self.history.series("twa"),
+            awa_series=self.history.series("awa"),
+            perf_series=self.history.series("perf"),
         )
