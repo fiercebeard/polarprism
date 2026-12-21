@@ -9,7 +9,7 @@ try:
     import tomllib
 except ModuleNotFoundError:
     try:
-        import tomli as tomllib  # type: ignore[assignment]
+        import tomli as tomllib  # type: ignore[assignment,no-redef]
     except ModuleNotFoundError:
         tomllib = None  # type: ignore[assignment]
 

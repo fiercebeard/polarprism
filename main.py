@@ -571,12 +571,10 @@ async def main() -> None:
                         if lat is not None and lon is not None:
                             state.chart_center_lat = lat
                             state.chart_center_lon = lon
-                    elif event.key == pygame.K_PLUS or event.key == pygame.K_EQUALS:
-                        if state.chart_zoom < 13:
-                            state.chart_zoom += 1
-                    elif event.key == pygame.K_MINUS:
-                        if state.chart_zoom > 7:
-                            state.chart_zoom -= 1
+                    elif event.key in (pygame.K_PLUS, pygame.K_EQUALS) and state.chart_zoom < 13:
+                        state.chart_zoom += 1
+                    elif event.key == pygame.K_MINUS and state.chart_zoom > 7:
+                        state.chart_zoom -= 1
                 if state.active_nav == "heading":
                     heading.handle_key(state, event.key, state.active_tab)
                 if state.active_nav == "diagnostics":

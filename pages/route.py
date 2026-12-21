@@ -396,10 +396,9 @@ def _handle_route_key(state, key):
             wp = Waypoint(lat=lat, lon=lon, name=f"MARK{len(state.route_scratch_waypoints) + 1}")
             state.route_scratch_waypoints.append(wp)
         return None
-    elif key == pygame.K_s:
-        if state.route_scratch_waypoints:
-            _save_scratch_route(state)
-            return "route_saved"
+    elif key == pygame.K_s and state.route_scratch_waypoints:
+        _save_scratch_route(state)
+        return "route_saved"
     return None
 
 
