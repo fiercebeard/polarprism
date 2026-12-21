@@ -1,11 +1,15 @@
 # PolarPrism
 
-A real-time sailing navigation instrument built with pygame and asyncio. It
-connects to a [Signal K](https://signalk.org) server over WebSocket and
-displays heading, wind, polar performance, route progress, and nautical
-charts — for use as a tactical instrument on board.
+A real-time sailing navigation instrument. It connects to a
+[Signal K](https://signalk.org) server over WebSocket and displays heading,
+wind, polar performance, route progress and nautical charts, for use as a
+tactical instrument on board.
 
-![pages](https://img.shields.io/badge/pages-heading%20%7C%20sailing%20%7C%20navigation%20%7C%20diagnostics%20%7C%20settings-blue)
+The interface is being rebuilt on Kivy (see `docs/UI_DESIGN.md`); `python
+main.py` opens the new one, and `python main.py --ui pygame` opens the older
+pygame interface, which is on its way out.
+
+![pages](https://img.shields.io/badge/screens-sail%20%7C%20race%20%7C%20chart%20%7C%20wind%20%7C%20setup-blue)
 
 ## Features
 
@@ -19,6 +23,17 @@ charts — for use as a tactical instrument on board.
 - Signal K connection status, N2K device discovery
 - In-app editing of the Signal K URL (written to `polarprism.toml`)
 - Auto-import of raw Signal K server logs on startup
+
+## Running and checking
+
+```bash
+python main.py                     # the current (Kivy) interface
+python main.py --ui pygame         # the legacy pygame interface
+python main.py --replay FILE.jsonl # replay a sailing log instead of a live feed
+python main.py --screenshots DIR   # write a PNG of every screen, then exit
+```
+
+On Linux, `./run.sh` makes a virtualenv, installs and runs.
 
 ## Requirements
 

@@ -21,6 +21,33 @@ polarprism
 Press `Esc` or close the window to quit. Press `F11` to toggle fullscreen —
 handy on a dedicated cockpit nav display.
 
+## Current interface (Kivy)
+
+Since the redesign, `python main.py` opens a new interface built on Kivy. It
+runs on Windows, Linux, macOS, Android and iOS. The old pygame interface is
+still present for now and opens with `python main.py --ui pygame`; the rest of
+this manual describes that legacy interface.
+
+The new interface has a left rail with five screens and a status bar along the
+top:
+
+- **Sail** — a heading-up rose with the boat fixed, true and apparent wind
+  pointers tagged T and A, laylines tagged S and P, a course-over-ground
+  pointer tagged C, and a tile in each corner for boat speed, wind angle, true
+  wind and VMG. A strip along the bottom says what to do.
+- **Race** — a start clock, start-line ends you mark at your position, distance
+  to the line, line bias and time to burn, plus a MOB marker.
+- **Chart** — map tiles with the boat, its track and the active route; pan by
+  dragging, zoom with the + and - buttons or the wheel.
+- **Wind** — true wind direction against the window mean with lift and header
+  shading, a true wind speed strip, and panels for speeds, angles, performance
+  and bearings over 5, 15, 30 or 60 minutes.
+- **Setup** — logging, replay, diagnostics, the polar builder and settings.
+
+Keys: 1 to 5 change screen, F11 toggles fullscreen, P cycles the palette.
+Every action also has a touch target. Colours come from four palettes (Day,
+Dusk, Night, Sunlight); Night is red and amber on black.
+
 ## Interface Layout
 
 The screen is divided into two areas:
